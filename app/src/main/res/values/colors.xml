@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#A1FFCB</color>
+    <color name="nexus_window_light">#FFFFFF</color>
+    <color name="nexus_window_dark">#0F0F0F</color>
+    <color name="ic_launcher_foreground">#232323</color>
+</resources>
