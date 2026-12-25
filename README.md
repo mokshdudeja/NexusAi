@@ -127,6 +127,22 @@ docs/DESIGN.md        Design tokens and rules
 - On-device models never send your text anywhere. The app has no analytics.
 - Cloud providers receive only the request you send, using your own API key.
 
+## Test on a phone
+
+A debug APK is attached to the [v0.3.0-debug release](https://github.com/mokshdudeja/NexusAi/releases/tag/v0.3.0-debug)
+(29 MB, debug-signed, not for store release). Scan `docs/nexus-ai-0.3.0-debug-qr.png` with the
+phone camera, or open the APK link in the phone browser, and allow "install unknown apps" when
+Android asks. The phone needs arm64-v8a (or x86_64) and Android 8.0 or newer.
+
+For a guided test that installs the APK, walks through each screen and collects screenshots and
+logs, connect the phone by USB with USB debugging on and run:
+
+```bash
+bash scripts/device_test.sh --fresh
+```
+
+The script writes screenshots, `logcat.txt`, `crash.txt` and `summary.txt` into `device-shots/`.
+
 ## Status and limits
 
 - 173 JVM unit tests cover the ViewModels, repository, provider parsing, settings, model
