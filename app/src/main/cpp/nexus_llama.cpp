@@ -34,6 +34,7 @@ struct nexus_context {
     std::vector<llama_token> pending;   // prompt tokens that are not evaluated yet
     size_t pending_pos = 0;
     bool has_last = false;              // a sampled token waits to be evaluated
+    llama_token last = 0;
     llama_pos last_pos = 0;
     std::atomic<bool> cancel{false};
 };

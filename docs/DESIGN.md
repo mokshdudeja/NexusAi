@@ -109,7 +109,7 @@ Fonts are bundled static TTF files in `app/src/main/res/font` (no downloadable f
 4. **One page edge.** All text and controls start on the 20dp gutter. Labels above fields sit on
    the field's left edge.
 5. **Copy says what happened and what to do.** Errors are plain sentences with a next step.
-   Buttons label their result ("Save changes", "Use this model", "Download · 491 MB").
+   Buttons label their result ("Save changes", "Use this model", "Download · 469 MB").
 6. **Full-width primary buttons on cards.** Download, Resume, Use this model and Choose a model
    stretch across their card.
 

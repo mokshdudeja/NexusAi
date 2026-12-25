@@ -60,13 +60,13 @@ class SettingsRepository(
     private fun MutablePreferences.writeAppSettings(settings: AppSettings) {
         this[Keys.ONBOARDED] = settings.onboarded
         this[Keys.PROVIDER] = settings.provider.id
-        val encrypted = if (settings.apiKey.isBlank()) "" else cipher.encrypt(settings.apiKey)
-        if (encrypted.isBlank() && settings.apiKey.isNotBlank()) {
-            // Encryption failed: never write a plain key. Keep the room clean.
-            this[Keys.API_KEY_ENC] = ""
+        // Encryption failure must never write a plain key. Store an empty value instead.
+        val encrypted = if (settings.apiKey.isBlank()) {
+            ""
         } else {
-            this[Keys.API_KEY_ENC] = encrypted
+            runCatching { cipher.encrypt(settings.apiKey) }.getOrDefault("")
         }
+        this[Keys.API_KEY_ENC] = encrypted
         this[Keys.BASE_URL] = settings.baseUrl.trim()
         this[Keys.MODEL] = settings.model.trim()
         this[Keys.SYSTEM_PROMPT] = settings.systemPrompt

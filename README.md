@@ -129,8 +129,9 @@ docs/DESIGN.md        Design tokens and rules
 
 ## Status and limits
 
-- Unit tests cover the ViewModels, repository, provider parsing, settings, model download logic,
-  markdown parsing and the local provider, using fakes. Native llama.cpp inference needs an
+- 173 JVM unit tests cover the ViewModels, repository, provider parsing, settings, model
+  download logic, markdown parsing and the local provider, using fakes and an in-memory settings
+  store. Native llama.cpp inference needs an
   arm64 Android phone (or a device that supports the x86_64 build) with a downloaded model; it
   was compiled for both ABIs but was not run on a device in this build environment.
 - The chat screen renders a small markdown subset: paragraphs, headings, lists, bold, italic,
