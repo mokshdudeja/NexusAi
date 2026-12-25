@@ -129,8 +129,8 @@ docs/DESIGN.md        Design tokens and rules
 
 ## Test on a phone
 
-A debug APK is attached to the [v0.3.0-debug release](https://github.com/mokshdudeja/NexusAi/releases/tag/v0.3.0-debug)
-(29 MB, debug-signed, not for store release). Scan `docs/nexus-ai-0.3.0-debug-qr.png` with the
+A debug APK is attached to the [v0.3.1-debug release](https://github.com/mokshdudeja/NexusAi/releases/tag/v0.3.1-debug)
+(29 MB, debug-signed, not for store release). Scan `docs/nexus-ai-0.3.1-debug-qr.png` with the
 phone camera, or open the APK link in the phone browser, and allow "install unknown apps" when
 Android asks. The phone needs arm64-v8a (or x86_64) and Android 8.0 or newer.
 

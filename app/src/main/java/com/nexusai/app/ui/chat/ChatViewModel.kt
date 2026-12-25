@@ -120,18 +120,24 @@ class ChatViewModel(
             try {
                 val settings = settingsRepository.settings.first()
                 val chatId = ensureChat(text)
-                val modelName: String? = if (settings.provider.isLocal) {
-                    ModelCatalog.byId(settings.activeModelId)?.name
+                // Fall back to any installed model when the active one is not set.
+                val localModel: LocalModel? = if (settings.provider.isLocal) {
+                    ModelCatalog.byId(settings.activeModelId)
+                        ?: ModelCatalog.models.firstOrNull { modelStore.isInstalled(it) }
                 } else {
-                    settings.effectiveModel
+                    null
                 }
+                val modelName: String? = if (settings.provider.isLocal) localModel?.name else settings.effectiveModel
                 chatRepository.addMessage(chatId, ChatRole.USER, text, modelName)
 
                 if (settings.provider.isLocal) {
-                    val model = ModelCatalog.byId(settings.activeModelId)
+                    val model = localModel
                     if (model == null) {
                         fail("No on-device model is selected. Open Models, download one and tap Use this model.")
                         return@launch
+                    }
+                    if (model.id != settings.activeModelId) {
+                        runCatching { settingsRepository.setActiveModel(model.id) }
                     }
                     val loaded = withContext(ioDispatcher) {
                         localEngine.load(modelStore.path(model), LocalEngine.DEFAULT_CONTEXT_TOKENS)

@@ -99,11 +99,20 @@ class OnboardingViewModel(
         val s = _state.value
         viewModelScope.launch {
             settingsRepository.update { current ->
+                // A downloaded model becomes the active on-device model when none is chosen yet.
+                val activeId = if (s.provider.isLocal && current.activeModelId == null) {
+                    val installed = catalog.firstOrNull { modelStore.isInstalled(it) }
+                        ?: ModelCatalog.models.firstOrNull { modelStore.isInstalled(it) }
+                    installed?.id
+                } else {
+                    current.activeModelId
+                }
                 current.copy(
                     provider = s.provider,
                     apiKey = if (s.provider.isLocal) current.apiKey else s.apiKey.trim(),
                     baseUrl = if (s.provider.isLocal) current.baseUrl else s.baseUrl.trim(),
                     model = if (s.provider.isLocal) current.model else s.model.trim(),
+                    activeModelId = activeId,
                     onboarded = true,
                 )
             }

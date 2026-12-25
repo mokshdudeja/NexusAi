@@ -225,10 +225,29 @@ class ModelsViewModelTest {
         advanceUntilIdle()
 
         val status = vm.state.value.items.single().status as ModelUiStatus.Installed
-        assertFalse(status.active)
+        assertTrue(status.active)
         assertTrue(store.isInstalled(model))
         assertEquals(payload.size.toLong(), vm.state.value.storageUsedBytes)
+        assertEquals(model.id, fixture.repository.settings.first().activeModelId)
         assertTrue(vm.state.value.message!!.contains("ready"))
+        assertTrue(vm.state.value.message!!.contains("active model"))
+    }
+
+    @Test
+    fun download_secondModel_doesNotStealActiveFlag() = runTest(dispatcher) {
+        val first = testModel(payload.size, id = "first-model", name = "First Model")
+        val second = testModel(payload.size, id = "second-model", name = "Second Model")
+        store.ensureDir()
+        store.modelFile(first).writeBytes(payload)
+        fixture.repository.setActiveModel(first.id)
+        val vm = ModelsViewModel(ModelDownloadManager(store, client()), store, fixture.repository, listOf(first, second), dispatcher)
+        advanceUntilIdle()
+        vm.download(second.id)
+        advanceUntilIdle()
+        val status = vm.state.value.items.first { it.model.id == second.id }.status as ModelUiStatus.Installed
+        assertFalse(status.active)
+        assertEquals(first.id, fixture.repository.settings.first().activeModelId)
+        assertTrue(vm.state.value.message!!.contains("Use this model"))
     }
 
     @Test
@@ -641,6 +660,30 @@ class OnboardingViewModelTest {
     }
 
     @Test
+    fun finish_onDevice_activatesDownloadedModel() = runTest(dispatcher) {
+        store.ensureDir()
+        store.modelFile(tiny).writeBytes(payload)
+        val vm = createViewModel()
+        vm.finish()
+        advanceUntilIdle()
+        val saved = fixture.repository.settings.first()
+        assertTrue(saved.onboarded)
+        assertEquals(ProviderType.ON_DEVICE, saved.provider)
+        assertEquals(tiny.id, saved.activeModelId)
+    }
+
+    @Test
+    fun finish_onDevice_keepsExistingActiveModel() = runTest(dispatcher) {
+        store.ensureDir()
+        store.modelFile(tiny).writeBytes(payload)
+        fixture.repository.setActiveModel("other-model")
+        val vm = createViewModel()
+        vm.finish()
+        advanceUntilIdle()
+        assertEquals("other-model", fixture.repository.settings.first().activeModelId)
+    }
+
+    @Test
     fun finish_onDeviceKeepsExistingKey() = runTest(dispatcher) {
         fixture.repository.update { it.copy(apiKey = "sk-existing-key") }
         val vm = createViewModel()
@@ -693,5 +736,17 @@ class OnboardingViewModelTest {
         vm.clearError()
         assertNull(vm.state.value.error)
         assertEquals(AppSettings.DEFAULT_TEMPERATURE, fixture.repository.settings.first().temperature)
+    }
+
+    @Test
+    fun finish_cloudProviderDoesNotPickActiveModel() = runTest(dispatcher) {
+        store.ensureDir()
+        store.modelFile(tiny).writeBytes(payload)
+        val vm = createViewModel()
+        vm.selectProvider(ProviderType.OPENAI)
+        vm.setApiKey("sk-test-key")
+        vm.finish()
+        advanceUntilIdle()
+        assertNull(fixture.repository.settings.first().activeModelId)
     }
 }

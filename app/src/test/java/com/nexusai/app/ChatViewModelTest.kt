@@ -419,6 +419,26 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun localWithoutActiveModel_usesInstalledModelAndActivatesIt() = runTest(dispatcher) {
+        val model = ModelCatalog.models.first()
+        modelStore.ensureDir()
+        java.io.RandomAccessFile(modelStore.modelFile(model), "rw").use { it.setLength(model.sizeBytes) }
+        fixture.repository.update { it.copy(provider = ProviderType.ON_DEVICE, activeModelId = null) }
+        val factory = ProviderFactory(FakeHttpTransport(), localEngine, Executor { it.run() })
+        val vm = ChatViewModel(repo, fixture.repository, factory, localEngine, modelStore, null, dispatcher)
+        advanceUntilIdle()
+        vm.onInputChange("Hello phone")
+        vm.send()
+        advanceUntilIdle()
+        assertNull(vm.state.value.error)
+        assertEquals(1, localEngine.loadCalls)
+        assertTrue(localEngine.loadedPath!!.endsWith(model.fileName))
+        assertEquals("Hello from the phone", vm.state.value.messages.last().content)
+        assertEquals(model.id, fixture.repository.settings.first().activeModelId)
+        assertEquals("0.5B · on-device", vm.state.value.modelLabel)
+    }
+
+    @Test
     fun localModel_notInstalled_reportsLoadFailureWithoutCrashing() = runTest(dispatcher) {
         val model = ModelCatalog.models.first()
         fixture.repository.update { it.copy(provider = ProviderType.ON_DEVICE, activeModelId = model.id) }

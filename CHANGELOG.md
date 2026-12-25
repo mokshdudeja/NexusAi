@@ -4,6 +4,15 @@ All notable changes to Nexus AI are in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-25
+
+### Fixed
+
+- On-device chat no longer fails with "No on-device model is selected" after a model is
+  downloaded. The first downloaded model becomes the active model when onboarding finishes or
+  when the download completes in Models, and chat falls back to any installed model when the
+  active model is not set.
+
 ## [0.3.0] - 2026-12-25
 
 First release of Nexus AI as an on-device AI chat app for Android.

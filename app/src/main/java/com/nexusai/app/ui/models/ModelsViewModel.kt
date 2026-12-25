@@ -108,8 +108,22 @@ class ModelsViewModel(
                 }
                 when (result) {
                     is DownloadResult.Success -> {
+                        // The first ready model becomes active so chat works right after the download.
+                        val becomesActive = activeModelId == null
+                        if (becomesActive) {
+                            settingsRepository.setActiveModel(modelId)
+                            activeModelId = modelId
+                        }
                         setStatus(modelId, ModelUiStatus.Installed(result.bytes, modelId == activeModelId))
-                        _state.update { it.copy(message = "${model.name} is ready. Tap Use this model to chat with it.") }
+                        _state.update {
+                            it.copy(
+                                message = if (becomesActive) {
+                                    "${model.name} is ready and is now the active model."
+                                } else {
+                                    "${model.name} is ready. Tap Use this model to chat with it."
+                                },
+                            )
+                        }
                     }
                     is DownloadResult.Failure -> {
                         setStatus(modelId, ModelUiStatus.Failed(result.message))
