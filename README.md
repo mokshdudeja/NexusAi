@@ -6,8 +6,9 @@ your own API key. It is built with Kotlin and Jetpack Compose in one app module.
 
 - Repository: [github.com/mokshdudeja/NexusAi](https://github.com/mokshdudeja/NexusAi)
 - Package: `com.nexusai.app`
-- Version: 0.3.0 (see [CHANGELOG.md](CHANGELOG.md))
+- Version: 0.3.4 (see [CHANGELOG.md](CHANGELOG.md))
 - Design rules: [docs/DESIGN.md](docs/DESIGN.md)
+- Inference engine audit and plan: [docs/NAIE.md](docs/NAIE.md)
 
 ## What it does
 
@@ -145,9 +146,9 @@ The script writes screenshots, `logcat.txt`, `crash.txt` and `summary.txt` into 
 
 ## Status and limits
 
-- 178 JVM unit tests cover the ViewModels, repository, provider parsing, settings, model
-  download logic, markdown parsing and the local provider, using fakes and an in-memory settings
-  store. Native llama.cpp inference needs an
+- 205 JVM unit tests cover the ViewModels, repository, provider parsing, settings, model
+  download logic, markdown parsing, the local provider and the device intelligence engine,
+  using fakes and an in-memory settings store. Native llama.cpp inference needs an
   arm64 Android phone (or a device that supports the x86_64 build) with a downloaded model; it
   was compiled for both ABIs but was not run on a device in this build environment.
 - The chat screen renders a small markdown subset: paragraphs, headings, lists, bold, italic,

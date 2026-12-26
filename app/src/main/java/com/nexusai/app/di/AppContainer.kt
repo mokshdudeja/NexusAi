@@ -11,6 +11,10 @@ import com.nexusai.app.data.models.ModelStore
 import com.nexusai.app.data.models.OkHttpDownloadClient
 import com.nexusai.app.data.settings.KeystoreCipher
 import com.nexusai.app.data.settings.SettingsRepository
+import com.nexusai.app.engine.device.AndroidDeviceChangeSource
+import com.nexusai.app.engine.device.AndroidDeviceReaders
+import com.nexusai.app.engine.device.DeviceIntelligence
+import com.nexusai.app.engine.device.DeviceReaders
 import com.nexusai.app.llama.LlamaNativeEngine
 import com.nexusai.app.llama.LocalEngine
 import com.nexusai.app.provider.OkHttpTransport
@@ -57,6 +61,12 @@ class AppContainer(context: Context) {
     }
 
     val localEngine: LocalEngine by lazy { LlamaNativeEngine() }
+
+    /** Device capability profile, exposed as a StateFlow for NAIE modules and screens. */
+    val deviceIntelligence: DeviceIntelligence by lazy {
+        val readers: DeviceReaders = AndroidDeviceReaders(appContext)
+        DeviceIntelligence(readers, AndroidDeviceChangeSource(appContext))
+    }
 
     val providerResolver: ProviderResolver by lazy {
         ProviderFactory(OkHttpTransport(chatHttpClient), localEngine)
