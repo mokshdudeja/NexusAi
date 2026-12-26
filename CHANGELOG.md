@@ -4,6 +4,15 @@ All notable changes to Nexus AI are in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.4] - 2026-12-26
+
+### Changed
+
+- Faster on-device replies on 64-bit ARM phones. The native CPU kernels now build for
+  `armv8.2-a+dotprod+fp16`, so ggml uses dot-product and FP16 SIMD instructions instead of the
+  plain ARMv8-A baseline. This needs a phone from about 2019 or newer; older ARMv8.0 phones
+  should stay on 0.3.3.
+
 ## [0.3.3] - 2026-12-26
 
 ### Fixed
