@@ -15,7 +15,7 @@ std::string last_error() {
     return std::string();
 }
 
-std::string g_jni_error;
+thread_local std::string g_jni_error;
 
 std::string jstring_to_utf8(JNIEnv * env, jstring s) {
     if (s == nullptr) return std::string();

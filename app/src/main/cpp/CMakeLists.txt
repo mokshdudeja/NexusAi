@@ -28,7 +28,7 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
 add_subdirectory("${LLAMA_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/llama.cpp" EXCLUDE_FROM_ALL)
 
-add_library(nexus_llama SHARED nexus_llama.cpp)
+add_library(nexus_llama SHARED nexus_llama.cpp nexus_jni.cpp)
 
 target_include_directories(nexus_llama PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"

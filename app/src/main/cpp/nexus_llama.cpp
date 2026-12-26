@@ -10,6 +10,21 @@
 #include <vector>
 
 static thread_local std::string g_last_error;
+static thread_local std::string g_last_log;
+
+static void capture_log(enum ggml_log_level level, const char * text, void * /*user_data*/) {
+    if (level == GGML_LOG_LEVEL_ERROR && text != nullptr) {
+        g_last_log += text;
+        if (g_last_log.size() > 500) g_last_log.erase(0, g_last_log.size() - 500);
+    }
+}
+
+static std::string trimmed_log() {
+    std::string s = g_last_log;
+    while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
+    while (!s.empty() && (s.front() == '\n' || s.front() == '\r' || s.front() == ' ')) s.erase(s.begin());
+    return s;
+}
 
 static void set_error(char * err, int32_t err_len, const std::string & msg) {
     g_last_error = msg;
@@ -67,13 +82,20 @@ nexus_model * nexus_load_model(const char * path, char * err, int32_t err_len) {
         return nullptr;
     }
 
+    g_last_log.clear();
+    llama_log_set(capture_log, nullptr);
     llama_backend_init();
 
     llama_model_params params = llama_model_default_params();
     params.n_gpu_layers = 0;
     llama_model * raw = llama_model_load_from_file(path, params);
     if (raw == nullptr) {
-        set_error(err, err_len, "Could not load model. The file may be damaged or not a GGUF model.");
+        const std::string detail = trimmed_log();
+        if (!detail.empty()) {
+            set_error(err, err_len, "Could not load the model file. " + detail);
+        } else {
+            set_error(err, err_len, "Could not load model. The file may be damaged or not a GGUF model.");
+        }
         return nullptr;
     }
     const llama_vocab * vocab = llama_model_get_vocab(raw);

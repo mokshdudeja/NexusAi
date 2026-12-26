@@ -170,7 +170,7 @@ class OkHttpDownloadClient(
     ) {
         val builder = okhttp3.Request.Builder()
             .url(url)
-            .header("User-Agent", "NexusAI-Android/0.3.0")
+            .header("User-Agent", "NexusAI-Android/0.3.2")
             .get()
         if (rangeStart > 0L) builder.header("Range", "bytes=$rangeStart-")
         val call = client.newCall(builder.build())

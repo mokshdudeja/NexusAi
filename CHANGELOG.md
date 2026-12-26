@@ -4,6 +4,15 @@ All notable changes to Nexus AI are in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-26
+
+### Fixed
+
+- On-device chat no longer fails with "Could not load Qwen2.5 0.5B Instruct". The JNI bridge
+  (`nexus_jni.cpp`) was missing from the CMake target, so the native library had no Java entry
+  points and every model load failed. The bridge is now compiled into `libnexus_llama.so`, and
+  the model load error now includes the text from the llama.cpp log.
+
 ## [0.3.1] - 2026-12-25
 
 ### Fixed

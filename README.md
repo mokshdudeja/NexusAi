@@ -129,8 +129,8 @@ docs/DESIGN.md        Design tokens and rules
 
 ## Test on a phone
 
-A debug APK is attached to the [v0.3.1-debug release](https://github.com/mokshdudeja/NexusAi/releases/tag/v0.3.1-debug)
-(29 MB, debug-signed, not for store release). Scan `docs/nexus-ai-0.3.1-debug-qr.png` with the
+A debug APK is attached to the [v0.3.2-debug release](https://github.com/mokshdudeja/NexusAi/releases/tag/v0.3.2-debug)
+(29 MB, debug-signed, not for store release). Scan `docs/nexus-ai-0.3.2-debug-qr.png` with the
 phone camera, or open the APK link in the phone browser, and allow "install unknown apps" when
 Android asks. The phone needs arm64-v8a (or x86_64) and Android 8.0 or newer.
 
@@ -145,7 +145,7 @@ The script writes screenshots, `logcat.txt`, `crash.txt` and `summary.txt` into 
 
 ## Status and limits
 
-- 173 JVM unit tests cover the ViewModels, repository, provider parsing, settings, model
+- 178 JVM unit tests cover the ViewModels, repository, provider parsing, settings, model
   download logic, markdown parsing and the local provider, using fakes and an in-memory settings
   store. Native llama.cpp inference needs an
   arm64 Android phone (or a device that supports the x86_64 build) with a downloaded model; it
