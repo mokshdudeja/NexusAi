@@ -4,6 +4,14 @@ All notable changes to Nexus AI are in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - 2026-12-26
+
+### Fixed
+
+- On-device chat no longer fails with "Could not read the prompt". The tokenizer rejected the
+  size query call (`out == nullptr`), so every prompt tokenized to zero tokens. The query now
+  returns the needed token count and prompt tokens are written correctly.
+
 ## [0.3.2] - 2026-12-26
 
 ### Fixed

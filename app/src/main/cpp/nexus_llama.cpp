@@ -186,15 +186,16 @@ void nexus_cancel(nexus_context * ctx) {
 
 int32_t nexus_tokenize(const nexus_model * model, const char * text, int32_t text_len,
                        int32_t add_special, int32_t * out, int32_t out_len) {
-    if (model == nullptr || model->vocab == nullptr || text == nullptr || out == nullptr || out_len <= 0) {
+    if (model == nullptr || model->vocab == nullptr || text == nullptr || text_len < 0) {
         set_error(nullptr, 0, "Invalid tokenize arguments.");
         return -1;
     }
-    int32_t needed = -llama_tokenize(model->vocab, text, text_len, nullptr, 0, add_special != 0, true);
+    const int32_t needed = -llama_tokenize(model->vocab, text, text_len, nullptr, 0, add_special != 0, true);
     if (needed <= 0) return 0;
-    if (needed > out_len) return -needed;
-    int32_t written = llama_tokenize(model->vocab, text, text_len, out, out_len, add_special != 0, true);
-    return written < 0 ? -1 : written;
+    // A null out buffer (or a too small one) only reports the needed size as a negative value.
+    if (out == nullptr || out_len < needed) return -needed;
+    const int32_t written = llama_tokenize(model->vocab, text, text_len, out, out_len, add_special != 0, true);
+    return written < 0 ? -needed : written;
 }
 
 int32_t nexus_set_prompt(nexus_context * ctx, const int32_t * tokens, int32_t n_tokens) {

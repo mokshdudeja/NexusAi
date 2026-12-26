@@ -102,7 +102,7 @@ Java_com_nexusai_app_llama_LlamaBridge_nativeTokenize(JNIEnv * env, jobject, jlo
     if (needed <= 0) return env->NewIntArray(0);
     std::vector<int32_t> tokens(static_cast<size_t>(needed));
     const int32_t written = nexus_tokenize(model, utf8.data(), static_cast<int32_t>(utf8.size()), add, tokens.data(), needed);
-    if (written <= 0) return env->NewIntArray(0);
+    if (written <= 0 || written > needed) return env->NewIntArray(0);
     jintArray out = env->NewIntArray(written);
     if (out == nullptr) return nullptr;
     env->SetIntArrayRegion(out, 0, written, reinterpret_cast<const jint *>(tokens.data()));
